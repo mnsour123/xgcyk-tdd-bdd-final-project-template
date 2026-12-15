@@ -10,6 +10,7 @@ def test_get_product(self):
     data = response.get_json()
     self.assertEqual(data["name"], test_product.name)
 
+
 ######################################################################
 #  UPDATE A PRODUCT
 ######################################################################
@@ -28,6 +29,7 @@ def test_update_product(self):
     updated_product = response.get_json()
     self.assertEqual(updated_product["description"], "unknown")
 
+
 ######################################################################
 #  DELETE A PRODUCT
 ######################################################################
@@ -45,6 +47,7 @@ def test_delete_product(self):
     new_count = self.get_product_count()
     self.assertEqual(new_count, product_count - 1)
 
+
 ######################################################################
 #  LIST ALL PRODUCTS
 ######################################################################
@@ -56,6 +59,7 @@ def test_get_product_list(self):
     data = response.get_json()
     self.assertEqual(len(data), 5)
 
+
 ######################################################################
 #  LIST BY NAME
 ######################################################################
@@ -64,12 +68,15 @@ def test_query_by_name(self):
     products = self._create_products(5)
     test_name = products[0].name
     name_count = len([product for product in products if product.name == test_name])
-    response = self.client.get(BASE_URL, query_string=f"name={quote_plus(test_name)}")
+    response = self.client.get(
+        BASE_URL, query_string=f"name={quote_plus(test_name)}"
+    )
     self.assertEqual(response.status_code, status.HTTP_200_OK)
     data = response.get_json()
     self.assertEqual(len(data), name_count)
     for product in data:
         self.assertEqual(product["name"], test_name)
+
 
 ######################################################################
 #  LIST BY CATEGORY
@@ -80,12 +87,15 @@ def test_query_by_category(self):
     category = products[0].category
     found = [product for product in products if product.category == category]
     found_count = len(found)
-    response = self.client.get(BASE_URL, query_string=f"category={category.name}")
+    response = self.client.get(
+        BASE_URL, query_string=f"category={category.name}"
+    )
     self.assertEqual(response.status_code, status.HTTP_200_OK)
     data = response.get_json()
     self.assertEqual(len(data), found_count)
     for product in data:
         self.assertEqual(product["category"], category.name)
+
 
 ######################################################################
 #  LIST BY AVAILABILITY
@@ -95,9 +105,15 @@ def test_query_by_availability(self):
     products = self._create_products(10)
     available_products = [product for product in products if product.available is True]
     available_count = len(available_products)
-    response = self.client.get(BASE_URL, query_string="available=true")
+    
+    # test for available
+    response = self.client.get(
+        BASE_URL, query_string="available=true"
+    )
     self.assertEqual(response.status_code, status.HTTP_200_OK)
     data = response.get_json()
     self.assertEqual(len(data), available_count)
+    
+    # check the data just to be sure
     for product in data:
         self.assertEqual(product["available"], True)
